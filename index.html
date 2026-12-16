@@ -1,0 +1,383 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>AI十项全能 · 标准与不限时分项排行榜 &amp; 星盘雷达对比</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body class="site">
+  <!-- Subtle Fixed Celestial Starfield & Orbital Arc Backdrop -->
+  <div class="st-backdrop" aria-hidden="true">
+    <svg class="st-orbit-bg" viewBox="0 0 1440 900" preserveAspectRatio="xMidYMid slice" fill="none">
+      <circle cx="1290" cy="120" r="340" stroke="var(--st-stars-line)" stroke-width="1" stroke-dasharray="4 6"/>
+      <circle cx="1290" cy="120" r="460" stroke="var(--st-stars-line)" stroke-width="0.8" opacity="0.5"/>
+      <circle cx="110" cy="790" r="320" stroke="var(--st-stars-line)" stroke-width="1" stroke-dasharray="3 7"/>
+      <line x1="0" y1="210" x2="290" y2="0" stroke="var(--st-stars-line)" stroke-width="0.7" opacity="0.5"/>
+      <line x1="1120" y1="900" x2="1440" y2="620" stroke="var(--st-stars-line)" stroke-width="0.7" opacity="0.5"/>
+      <path d="M180 140 L182 146 L188 148 L182 150 L180 156 L178 150 L172 148 L178 146 Z" fill="var(--st-stars-glint)"/>
+      <path d="M1240 280 L1242 285 L1247 287 L1242 289 L1240 294 L1238 289 L1233 287 L1238 285 Z" fill="var(--st-stars-glint)"/>
+      <path d="M880 82 L881.5 86 L885.5 87.5 L881.5 89 L880 93 L878.5 89 L874.5 87.5 L878.5 86 Z" fill="var(--st-stars-glint)"/>
+      <path d="M320 710 L322 716 L328 718 L322 720 L320 726 L318 720 L312 718 L318 716 Z" fill="var(--st-stars-glint)"/>
+      <path d="M1350 720 L1351.8 725 L1356.8 726.8 L1351.8 728.6 L1350 733.6 L1348.2 728.6 L1343.2 726.8 L1348.2 725 Z" fill="var(--st-stars-glint)"/>
+    </svg>
+  </div>
+
+  <!-- Global Drag & Drop Overlay -->
+  <div id="drop-overlay" class="drop-overlay" hidden>
+    <div class="drop-overlay-card">
+      <div class="st-eyebrow slash">AUTO DETECT JSON</div>
+      <h2>释放即可自动识别并加载评分数据</h2>
+      <p>支持同时拖入「标准得分」与「不限时得分」两份 AI 十项全能原始 JSON，或单独更新其中一份</p>
+    </div>
+  </div>
+
+  <!-- Hidden File Inputs -->
+  <input id="file-input-json" type="file" accept=".json,application/json" multiple hidden />
+  <input id="file-input-dir" type="file" webkitdirectory directory multiple hidden />
+
+  <!-- Top Dark Command Navigation Bar -->
+  <header class="site-header">
+    <div class="site-bar">
+      <div class="site-bar-inner">
+        <div class="site-brand">
+          <div class="brand-mark" aria-hidden="true">10</div>
+          <div class="brand-titles">
+            <span class="brand-zh">AI十项全能</span>
+            <span class="brand-en">AI DECATHLON · LOCAL BENCH</span>
+          </div>
+        </div>
+
+        <nav class="site-nav" role="tablist" aria-label="视图切换">
+          <button id="view-split" class="nav-tab active" data-view="split" role="tab" aria-selected="true">
+            <span class="nav-zh">排行与星盘对比</span>
+            <span class="nav-en">LEADERBOARD &amp; RADAR</span>
+          </button>
+          <button id="view-heatmap" class="nav-tab" data-view="heatmap" role="tab" aria-selected="false">
+            <span class="nav-zh">十项得分矩阵</span>
+            <span class="nav-en">SCORE MATRIX</span>
+          </button>
+        </nav>
+
+        <div class="site-actions">
+          <button id="btn-rescan" class="bar-btn" title="重新扫描目录中的最新 JSON 文件" hidden>
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polyline points="23 4 23 10 17 10"/><path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"/></svg>
+            <span>重新扫描</span>
+          </button>
+          <button id="btn-import-files" class="bar-btn" title="选择一份或两份 JSON 文件自动识别加载">
+            <span>导入 JSON</span>
+          </button>
+          <button id="btn-import-dir" class="bar-btn" title="选择包含 JSON 数据的本地目录自动识别">
+            <span>扫描目录</span>
+          </button>
+          <button id="btn-export-csv" class="bar-btn bar-btn-accent" title="将当前自定义排行榜导出为 CSV 表格">
+            <span>导出 CSV</span>
+          </button>
+          <button id="btn-theme-toggle" class="bar-icon-btn" title="切换暗色 / 亮色主题" aria-label="切换暗色或亮色主题">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <circle cx="12" cy="12" r="9"/>
+              <path d="M12 3a9 9 0 0 0 0 18z" fill="currentColor"/>
+            </svg>
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Iconic Neon Lime Data Source Strip -->
+    <div class="flare-ribbon">
+      <div class="flare-ribbon-inner">
+        <div class="ribbon-sources">
+          <span class="ribbon-item">
+            <span class="ribbon-tag">标准榜</span>
+            <select id="select-normal-file" class="ribbon-select" hidden aria-label="选择标准得分 JSON 文件"></select>
+            <span id="normal-file-info" class="ribbon-val">等待加载...</span>
+          </span>
+          <span class="ribbon-star" aria-hidden="true">✦</span>
+          <span class="ribbon-item">
+            <span class="ribbon-tag">不限时榜</span>
+            <select id="select-unlimited-file" class="ribbon-select" hidden aria-label="选择不限时得分 JSON 文件"></select>
+            <span id="unlimited-file-info" class="ribbon-val">等待加载...</span>
+          </span>
+        </div>
+        <div id="status-toast" class="ribbon-toast">支持拖放任意同格式两份 JSON 自动识别</div>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Content -->
+  <main class="page-wrap">
+    <!-- Empty / Offline Fallback Banner -->
+    <section id="empty-state" class="empty-state" hidden>
+      <div class="st-panel empty-card">
+        <div class="st-eyebrow slash">AUTO DATA LOADER</div>
+        <h2>尚未加载 AI 十项全能 JSON 数据</h2>
+        <p id="empty-reason">
+          直接双击打开 HTML 文件时，浏览器会限制自动扫描本地目录。您可以点击下方按钮选择 <code>AI Decathlon</code> 文件夹（或直接将两份 JSON 文件拖入页面），也可以运行同目录下的 <code>start.bat</code> 自动扫描读取最新数据。
+        </p>
+        <div class="empty-actions">
+          <button id="empty-btn-files" class="st-btn go">选择两份 JSON 文件</button>
+          <button id="empty-btn-dir" class="st-btn ctl-btn">选择 AI Decathlon 目录</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- Main Dashboard -->
+    <div id="dashboard" class="dashboard" hidden>
+      <!-- Hero Editorial Header + Dynamic KPI Metrics -->
+      <section class="page-hero" aria-label="当前榜内核心统计">
+        <div class="hero-title-col">
+          <div class="st-eyebrow slash">TIMED &amp; UNLIMITED · SPLIT-ENTRY LEADERBOARD</div>
+          <div class="st-head-line">
+            <h1>双轨分项排行榜</h1>
+            <span class="head-rule" aria-hidden="true"></span>
+            <svg class="head-star" width="14" height="14" viewBox="0 0 16 16" aria-hidden="true">
+              <path d="M8 0 L9.8 6.2 L16 8 L9.8 9.8 L8 16 L6.2 9.8 L0 8 L6.2 6.2 Z" fill="var(--st-star-c)"/>
+            </svg>
+          </div>
+          <p class="hero-desc">
+            每个模型的「标准得分」与「不限时得分」拆分为独立条目，可在排行榜中自由勾选任一模型的标准版、不限时版或二者同场混排，并跨赛道叠加星盘雷达图对比。
+          </p>
+        </div>
+
+        <div class="hero-metrics">
+          <div class="hero-metric">
+            <div class="metric-num mono">
+              <span id="kpi-count">0</span><span id="kpi-count-total" class="metric-denom">/0</span>
+            </div>
+            <div class="metric-label">榜内展示条目</div>
+            <div id="kpi-count-detail" class="metric-sub">标准 0 · 不限时 0</div>
+          </div>
+
+          <div class="hero-metric">
+            <div class="metric-num mono">
+              <span id="kpi-top-score" class="metric-accent-g">—</span>
+              <span id="kpi-top-variant" class="metric-chip">—</span>
+            </div>
+            <div class="metric-label">当前榜首</div>
+            <div id="kpi-top-model" class="metric-sub truncate">暂无数据</div>
+          </div>
+
+          <div class="hero-metric">
+            <div class="metric-num mono">
+              <span id="kpi-norm-score" class="metric-accent-v">—</span>
+              <span id="kpi-norm-vendor" class="metric-chip">—</span>
+            </div>
+            <div class="metric-label">榜内标准最高</div>
+            <div id="kpi-norm-model" class="metric-sub truncate">未选标准条目</div>
+          </div>
+
+          <div class="hero-metric">
+            <div class="metric-num mono">
+              <span id="kpi-unlim-score" class="metric-accent-g">—</span>
+              <span id="kpi-unlim-delta" class="st-delta pos" hidden>+0.0</span>
+            </div>
+            <div class="metric-label">榜内不限时最高</div>
+            <div id="kpi-unlim-model" class="metric-sub truncate">未选不限时条目</div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Precision Control Bar -->
+      <section class="control-strip" aria-label="榜单筛选与排序工具栏">
+        <div class="control-left">
+          <button id="btn-toggle-picker" class="st-btn ctl-btn" aria-expanded="false">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M22 3H2l8 9.46V19l4 2v-8.54L22 3z"/></svg>
+            <span>自选榜内条目</span>
+            <span id="picker-count-badge" class="btn-count mono">0/0</span>
+          </button>
+
+          <div class="preset-group" role="group" aria-label="快捷筛选预设">
+            <button class="st-chip active" data-preset="all" title="同时展示全部标准条目与全部不限时条目">全部条目</button>
+            <button class="st-chip" data-preset="normal_only" title="仅展示标准（限时）得分条目">仅标准</button>
+            <button class="st-chip" data-preset="unlimited_only" title="仅展示不限时得分条目">仅不限时</button>
+            <button class="st-chip" data-preset="best_per_model" title="每个模型仅保留其标准/不限时中分数较高的一项">每模型取最高</button>
+            <button class="st-chip" data-preset="paired_both" title="仅展示同时拥有标准与不限时成绩的模型（两项成对展示）">双榜对照</button>
+            <button class="st-chip" data-preset="overseas">外模</button>
+            <button class="st-chip" data-preset="cn">国模</button>
+          </div>
+        </div>
+
+        <div class="control-right">
+          <div class="slash-search">
+            <span class="slash-prefix">//</span>
+            <input id="table-search" type="search" placeholder="搜索模型 / 标准 / 不限时..." autocomplete="off" />
+          </div>
+
+          <label class="ctl-select-box" title="排行榜排序依据">
+            <span class="ctl-lbl">排序</span>
+            <select id="sort-select">
+              <option value="total">综合总分</option>
+              <option value="standard">标准评判均分</option>
+              <option value="design">主动设计均分</option>
+              <option value="delta">不限时增益 Δ</option>
+              <option value="time_ratio">不限时耗时倍率</option>
+              <option value="cost">订阅折算开销</option>
+            </select>
+          </label>
+
+          <button id="btn-sort-dir" class="st-btn ctl-btn" title="切换降序 / 升序">
+            <span id="sort-dir-label">▼ 降序</span>
+          </button>
+        </div>
+      </section>
+
+      <!-- Collapsible Per-Model Entry Picker (Independently pick Standard / Unlimited / Both) -->
+      <section id="model-picker-body" class="picker-panel" hidden aria-label="自由勾选各模型的标准或不限时条目">
+        <div class="picker-top">
+          <div class="picker-top-left">
+            <span class="picker-heading">自选模型与赛道</span>
+            <span id="picker-summary-text" class="picker-summary">已选 0 / 0 条目</span>
+
+            <div class="picker-group-tabs">
+              <button class="st-chip sm active" data-group="vendor">按厂商</button>
+              <button class="st-chip sm" data-group="best">按最高分</button>
+              <button class="st-chip sm" data-group="paired">按双榜优先</button>
+            </div>
+
+            <div class="slash-search picker-search-box">
+              <span class="slash-prefix">//</span>
+              <input id="picker-search" type="search" placeholder="找模型（支持 混元 / 谷歌 / Opus）" autocomplete="off" />
+            </div>
+          </div>
+
+          <div class="picker-top-right">
+            <button id="picker-all-normal" class="st-chip sm" title="勾选当前列表中全部「标准」条目">全选标准</button>
+            <button id="picker-all-unlimited" class="st-chip sm" title="勾选当前列表中全部「不限时」条目">全选不限时</button>
+            <button id="picker-select-all" class="st-chip sm">全选</button>
+            <button id="picker-invert" class="st-chip sm">反选</button>
+            <button id="picker-clear" class="st-chip sm">全不选</button>
+            <button id="picker-done" class="st-btn go sm">完成</button>
+          </div>
+        </div>
+
+        <div class="picker-tip">
+          提示：每个模型均可独立点选 <span class="tip-badge-n">标准</span>、<span class="tip-badge-u">不限时</span>，或两者同时勾选；点击模型名称可快速全选/取消该模型。
+        </div>
+
+        <div id="vendor-chips" class="vendor-chips" aria-label="按厂商快捷切换"></div>
+        <div id="picker-grid" class="picker-grid"></div>
+      </section>
+
+      <!-- Main Analytical Workbench (Split or Wide Score Matrix) -->
+      <section id="workbench" class="workbench mode-split">
+        <!-- LEFT / FULL: Split-Entry Leaderboard Panel -->
+        <div class="st-panel leaderboard-panel">
+          <div class="panel-head">
+            <div class="panel-head-left">
+              <div class="st-eyebrow">SPLIT LEADERBOARD · MIXED RANKING</div>
+              <div class="panel-title-row">
+                <h2>综合排行榜</h2>
+                <span id="leaderboard-subtitle" class="panel-sub">展示当前自选条目 · 点击行展开 10 类别 &amp; 13 子题详情</span>
+              </div>
+            </div>
+            <div class="panel-head-right">
+              <span class="bar-legend-item"><i class="lg-v"></i>标准得分 / 限时基底</span>
+              <span class="bar-legend-item"><i class="lg-g"></i>不限时增益</span>
+              <span class="bar-legend-item"><i class="lg-c"></i>60 及格线</span>
+            </div>
+          </div>
+
+          <div class="table-wrap">
+            <table id="leaderboard-table" class="leaderboard-table">
+              <thead id="leaderboard-thead"></thead>
+              <tbody id="leaderboard-tbody"></tbody>
+            </table>
+          </div>
+
+          <div class="panel-foot">
+            <span class="foot-hint">点击左侧 ✦ 叠加至星盘雷达（支持标准与不限时条目任意混叠）· 点击行展开 13 子题明细</span>
+            <span id="table-footer-note" class="foot-count mono"></span>
+          </div>
+        </div>
+
+        <!-- RIGHT / BOTTOM: Celestial StarDial Radar Overlay Studio -->
+        <aside class="st-panel radar-panel" aria-label="模型星盘雷达图叠加对比">
+          <div class="panel-head radar-head">
+            <div class="panel-head-left">
+              <div class="st-eyebrow">STARDIAL OVERLAY · CROSS-MODE</div>
+              <div class="panel-title-row">
+                <h2>星盘雷达对比</h2>
+                <span id="radar-subtitle" class="panel-sub">已叠加 0 个条目</span>
+              </div>
+            </div>
+            <div class="radar-quick-actions">
+              <button id="btn-radar-top3" class="st-chip sm" title="叠加当前榜内前 3 条目">榜前3</button>
+              <button id="btn-radar-top5" class="st-chip sm" title="叠加当前榜内前 5 条目">榜前5</button>
+              <button id="btn-radar-twins" class="st-chip sm" title="为当前已叠加模型自动补齐其对应的标准/不限时对照条目">补齐双轨</button>
+              <button id="btn-radar-clear" class="st-chip sm" title="清空雷达图已选条目">清空</button>
+              <button id="btn-radar-export" class="st-btn ctl-btn sm" title="存为高清 PNG 图片">存为图片</button>
+            </div>
+          </div>
+
+          <!-- Radar Controls -->
+          <div class="radar-controls">
+            <div class="radar-opt-row">
+              <div class="st-seg seg-sm" aria-label="维度粒度">
+                <button class="st-seg-btn active" data-raxis="categories">10 大类别</button>
+                <button class="st-seg-btn" data-raxis="tasks">13 道子题</button>
+              </div>
+
+              <div class="radar-switches">
+                <label class="st-switch-wrap" title="启用后，标准条目以虚线显示、不限时条目以实线显示，便于混叠辨识">
+                  <input id="radar-dash-normal" type="checkbox" class="st-switch-input" checked />
+                  <span class="st-switch-track"></span>
+                  <span>标准虚线</span>
+                </label>
+
+                <label class="st-switch-wrap" title="坐标轴按当前条目分值区间自动缩放">
+                  <input id="radar-autoscale" type="checkbox" class="st-switch-input" />
+                  <span class="st-switch-track"></span>
+                  <span>自适应刻度</span>
+                </label>
+
+                <label class="st-switch-wrap" title="开启或关闭多边形面积填充">
+                  <input id="radar-fill" type="checkbox" class="st-switch-input" checked />
+                  <span class="st-switch-track"></span>
+                  <span>面积填充</span>
+                </label>
+              </div>
+            </div>
+          </div>
+
+          <!-- Pinned Entries & Add Select -->
+          <div class="radar-series-wrap">
+            <div id="radar-chips" class="radar-chips"></div>
+            <select id="radar-add-select" class="radar-add-select" aria-label="快速添加条目到雷达图">
+              <option value="">+ 添加标准或不限时条目叠加到星盘雷达...</option>
+            </select>
+          </div>
+
+          <!-- Interactive StarDial SVG Radar -->
+          <div class="radar-stage">
+            <div id="radar-canvas" class="radar-canvas"></div>
+            <div id="radar-tooltip" class="radar-tooltip" hidden></div>
+          </div>
+
+          <!-- Legend -->
+          <div class="radar-legend">
+            <span class="rl-item"><i class="rl-dot standard"></i><span id="legend-standard-text">标准评判 50% (5 项)</span></span>
+            <span class="rl-item"><i class="rl-dot design"></i><span id="legend-design-text">主动设计 50% (5 项)</span></span>
+            <span id="radar-dash-legend" class="rl-item">
+              <i class="rl-dashed"></i>标准 <i class="rl-solid"></i>不限时
+            </span>
+          </div>
+
+          <!-- Breakdown Comparison Matrix -->
+          <div class="radar-matrix-wrap">
+            <div class="matrix-head">
+              <span>// 维度逐项数值对比</span>
+              <span class="matrix-tip">高亮单元格为该项最高分</span>
+            </div>
+            <div class="matrix-scroll">
+              <table id="radar-matrix" class="radar-matrix"></table>
+            </div>
+          </div>
+        </aside>
+      </section>
+    </div>
+  </main>
+
+  <script src="radar.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
